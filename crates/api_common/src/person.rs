@@ -1,30 +1,15 @@
 use lemmy_db_schema::{
   newtypes::{
-    CommentReplyId,
-    CommunityId,
-    LanguageId,
-    PersonCommentMentionId,
-    PersonId,
-    PersonPostMentionId,
+    CommentReplyId, CommunityId, LanguageId, PersonCommentMentionId, PersonId, PersonPostMentionId,
   },
   sensitive::SensitiveString,
   source::{login_token::LoginToken, site::Site},
-  CommentSortType,
-  InboxDataType,
-  ListingType,
-  PersonContentType,
-  PostListingMode,
-  PostSortType,
+  CommentSortType, InboxDataType, ListingType, PersonContentType, PostListingMode, PostSortType,
 };
 use lemmy_db_views::structs::{
-  CommunityModeratorView,
-  InboxCombinedPaginationCursor,
-  InboxCombinedView,
-  LocalImageView,
-  PersonContentCombinedPaginationCursor,
-  PersonContentCombinedView,
-  PersonSavedCombinedPaginationCursor,
-  PersonView,
+  CommunityModeratorView, InboxCombinedPaginationCursor, InboxCombinedView, LocalImageView,
+  PersonContentCombinedPaginationCursor, PersonContentCombinedView,
+  PersonSavedCombinedPaginationCursor, PersonView,
 };
 use serde::{Deserialize, Serialize};
 use serde_with::skip_serializing_none;
@@ -337,6 +322,17 @@ pub struct BanPerson {
   /// An i64 unix timestamp is used for a simpler API client implementation.
   #[cfg_attr(feature = "full", ts(optional))]
   pub expires: Option<i64>,
+}
+
+#[skip_serializing_none]
+#[derive(Debug, Serialize, Deserialize, Clone, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "full", derive(TS))]
+#[cfg_attr(feature = "full", ts(export))]
+pub struct ListBannedPersons {
+  #[cfg_attr(feature = "full", ts(optional))]
+  pub page: Option<i64>,
+  #[cfg_attr(feature = "full", ts(optional))]
+  pub limit: Option<i64>,
 }
 
 // TODO, this should be paged, since the list can be quite long.

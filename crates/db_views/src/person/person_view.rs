@@ -1,13 +1,10 @@
 use crate::structs::PersonView;
 use diesel::{
-  result::Error,
-  BoolExpressionMethods,
-  ExpressionMethods,
-  NullableExpressionMethods,
-  QueryDsl,
+  result::Error, BoolExpressionMethods, ExpressionMethods, NullableExpressionMethods, QueryDsl,
   SelectableHelper,
 };
 use diesel_async::RunQueryDsl;
+use lemmy_db_schema::utils::limit_and_offset;
 use lemmy_db_schema::{
   newtypes::PersonId,
   schema::{local_user, person, person_aggregates},
@@ -47,6 +44,31 @@ impl PersonView {
       .filter(local_user::admin.eq(true))
       .order_by(person::published)
       .select(Self::as_select())
+      .load::<Self>(conn)
+      .await
+  }
+
+  pub async fn get_banned_paged(
+    pool: &mut DbPool<'_>,
+    page: Option<i64>,
+    limit: Option<i64>,
+  ) -> Result<Vec<Self>, Error> {
+    let conn = &mut get_conn(pool).await?;
+    let (limit, offset) = limit_and_offset(page, limit)?;
+
+    Self::joins()
+      .filter(person::deleted.eq(false))
+      .filter(
+        person::banned.eq(true).and(
+          person::ban_expires
+            .is_null()
+            .or(person::ban_expires.gt(now().nullable())),
+        ),
+      )
+      .order_by(person::published)
+      .select(Self::as_select())
+      .limit(limit)
+      .offset(offset)
       .load::<Self>(conn)
       .await
   }
